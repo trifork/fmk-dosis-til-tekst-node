@@ -11,6 +11,7 @@ import {
     DosageTypeCalculator144,
     type DosageV2,
     Factory,
+    OneLineDosageNotSupportedError,
     TextOptions
 } from 'fmk-dosis-til-tekst-ts';
 import { type DosageWrapperDTO } from '../models/request/DosageWrapperDTO.js';
@@ -173,7 +174,15 @@ export class DosisTilTekstService {
 
     public renderDosage(dosage: DosageV2, options: DosageFormatterOptions): string {
         const renderer = new DefaultDosageRendererFactory().getDosageRenderer(options);
-        return renderer.render(dosage);
+        try {
+            return renderer.render(dosage);
+        } catch (error) {
+            if (error instanceof OneLineDosageNotSupportedError) {
+                return "";
+            } else {
+                throw error;
+            }
+        }
     }
 
     private convertLegacyOptions(options: string | TextOptions | undefined): TextOptions | undefined {
