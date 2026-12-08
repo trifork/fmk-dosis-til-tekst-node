@@ -1,6 +1,6 @@
 {
     "name": "fmk-dosis-til-tekst-node",
-    "version": "2.1.7-SNAPSHOT",
+    "version": "2.1.7-FMK-16520-Opdatering-til-node-26-SNAPSHOT",
     "description": "",
     "main": "index.js",
     "scripts": {
