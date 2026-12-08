@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <properties>
-        <revision>2.1.6-SNAPSHOT</revision>
+        <revision>2.1.7-SNAPSHOT</revision>
     </properties>
 
     <distributionManagement>
