@@ -8,6 +8,7 @@ import { calcETag } from './controllers/eTagUtil.js';
 import { rerouteGetToPost } from './controllers/rerouteGetToPost.js';
 import { logger } from './logger/logger.js';
 import { withRequestContext } from './logger/requestContext.js';
+import { appVersion, converterVersion } from './generated/appVersion.js';
 
 import qs from 'qs';
 import { readFileSync } from 'fs';
@@ -171,5 +172,5 @@ app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // start server
 app.listen(PORT, () => {
-    logger.info(`Server is running on port ${PORT}`);
+    logger.info(`fmk-dosis-til-tekst-node ${appVersion} (fmk-dosis-til-tekst-ts ${converterVersion}) is running on port ${PORT}`);
 });
