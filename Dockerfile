@@ -1,4 +1,4 @@
-FROM node:24-slim
+FROM node:26-slim
 ARG USERID=9999
 ENV NODE_ENV=production
 ENV TZ=Europe/Copenhagen
