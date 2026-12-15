@@ -3,41 +3,80 @@
 This project exposes an API that calls the [fmk-dosis-til-tekst-ts](https://github.com/trifork/fmk-dosis-til-tekst-ts)
 library.
 
-## Prerequisites
+## Run locally
 
-- Node.js latest version
+Use Node.js 26. From the project directory, install dependencies, generate the OpenAPI specification and routes, and start the API.
 
-## Setup
+```sh
+npm ci
+npm run build
+npm start
+```
 
-### Development mode:
+The API listens on port 8000 by default. Open [Swagger UI](http://localhost:8000/docs) for endpoint descriptions and request and response examples. Use **Try it out** to send an example request. Check that the server is responding at [`/health`](http://localhost:8000/health).
 
-1. set environment variable `NODE_ENV=development`. This is the default value if the variable is not set
-2. run `npm install` in the terminal
-3. run `npm run dev` in the terminal, which should result in:
+For development, use `npm run dev` after the initial build to restart the server automatically when source files change. Run `npm run generate:tsoa` after changing endpoint annotations or DTOs.
 
-> Server is running on port 8000.
+## Example requests
 
-### Production mode:
+Both PowerShell requests return the Danish short text `1 tablet morgen`.
 
-1. set environment variable `NODE_ENV=production`
-2. run `npm install --omit=dev` in the terminal
-3. run `npm run start` in the terminal, which should result in:
+### Convert a legacy FMK dosage
 
-> Server is running on port 8000.
+Send the dosage inside the `dosage` property.
 
-### If successful:
+```powershell
+$legacy = @'
+{
+  "dosage": {
+    "structures": {
+      "unitOrUnits": { "unitSingular": "tablet", "unitPlural": "tabletter" },
+      "structures": [{
+        "iterationInterval": 1,
+        "startDate": "2025-01-01",
+        "days": [{
+          "dayNumber": 1,
+          "allDoses": [{ "type": "MorningDoseWrapper", "doseQuantity": 1, "isAccordingToNeed": false }]
+        }]
+      }]
+    }
+  }
+}
+'@
+Invoke-RestMethod 'http://localhost:8000/convertShortText' -Method Post -ContentType 'application/json' -Body $legacy
+```
 
-- The API should now be accessible at `http://localhost:8000/<endpoint>`.
+### Render an FMK 1.6.0 dosage
 
-- Health check available at http://localhost:8000/health.
+Send the dosage object directly and use `oneLine=true` to request short text.
 
-- Swagger docs available at http://localhost:8000/docs.
+```powershell
+$dosage = @'
+{
+  "UnitTexts": { "Singular": "tablet", "Plural": "tabletter" },
+  "DosagePeriod": [{
+    "Fixed": {
+      "IterationInterval": 1,
+      "Day": [{
+        "Index": 1,
+        "Dosage": { "PartOfDayDosage": { "Morning": { "Quantity": 1 } } }
+      }]
+    }
+  }]
+}
+'@
+Invoke-RestMethod 'http://localhost:8000/renderDosage?oneLine=true' -Method Post -ContentType 'application/json' -Body $dosage
+```
 
-## Create Swagger docs
+For GET variants that take `dosageJson`, send a single URL-encoded JSON object. Use the dosage object itself for both FMK versions. With legacy dosages, use the object inside the POST body's `dosage` property.
 
-1. run `npm run swagger` in the terminal
+Field validation failures return a `422` JSON response with a `message` and `details` keyed by field path, even when the successful response is plain text or HTML.
 
-The file `swagger.json` is created or updated at src/swagger.json.
+## OpenAPI documentation
+
+Run `npm run generate:tsoa` to regenerate the OpenAPI specification at `src/generated/swagger.json`. The build also runs this command. Edit the tsoa annotations in `src/controllers/DosisTilTekstController.ts` and the model descriptions in `src/models` to update the documentation.
+
+Run `npm test` after building to check the documented examples against the API. The tests start their own server in the `Europe/Copenhagen` timezone and compare the status, content type and body. The Maven test phase runs these checks in CI.
 
 ## Run ESLint
 1. run `npm run eslint` in the terminal

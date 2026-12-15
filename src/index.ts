@@ -171,6 +171,6 @@ app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 );
 
 // start server
-app.listen(PORT, () => {
+export const server = app.listen(PORT, () => {
     logger.info(`fmk-dosis-til-tekst-node ${appVersion} (fmk-dosis-til-tekst-ts ${converterVersion}) is running on port ${PORT}`);
 });

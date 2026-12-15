@@ -1,17 +1,20 @@
-import { type DailyDosis } from 'fmk-dosis-til-tekst-ts';
+import type { DailyDosisDTO } from './DailyDosisDTO.js';
 
 export class DosageTranslationDTO {
-    shortText: string;
+    /** Compact text, or `null` when no short form is available. */
+    shortText: string | null;
+    /** Detailed text for the dosage. */
     longText: string;
-    dailyDosis: DailyDosis;
+    /** Average dosage per day. */
+    dailyDosis: DailyDosisDTO;
 
-    constructor(shortText: string, longText: string, dailyDosis: DailyDosis) {
+    constructor(shortText: string | null, longText: string, dailyDosis: DailyDosisDTO) {
         this.shortText = shortText;
         this.longText = longText;
         this.dailyDosis = dailyDosis;
     }
 
-    public getShortText(): string {
+    public getShortText(): string | null {
         return this.shortText;
     }
 
@@ -19,7 +22,7 @@ export class DosageTranslationDTO {
         return this.longText;
     }
 
-    public getDailyDosis(): DailyDosis {
+    public getDailyDosis(): DailyDosisDTO {
         return this.dailyDosis;
     }
 }
