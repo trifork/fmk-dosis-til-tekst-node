@@ -6,7 +6,104 @@
   ],
   "spec": {
     "outputDirectory": "src/generated",
-    "specVersion": 3
+    "specVersion": 3,
+    "name": "FMK Dosis til Tekst API",
+    "description": "Convert legacy FMK dosages to Danish text, render FMK 1.6.0 dosages, calculate daily doses and generate FMK dosage XML from proposals. For most dosage operations, POST accepts JSON in the request body and GET accepts the URL-encoded dosage object in the dosageJson query parameter. The dosage proposal GET uses individual query parameters.",
+    "specMerging": "recursive",
+    "spec": {
+      "components": {
+        "parameters": {
+          "RenderDosageOneLine": {
+            "name": "oneLine",
+            "in": "query",
+            "description": "Request compact single-line text for `/renderDosage`. The combined endpoint always attempts both forms.",
+            "schema": { "type": "boolean" },
+            "example": true
+          },
+          "RenderDosageHtml": {
+            "name": "html",
+            "in": "query",
+            "description": "Render HTML. Defaults to plain text.",
+            "schema": { "type": "boolean" },
+            "example": false
+          },
+          "RenderDosageMaxLength": {
+            "name": "maxLength",
+            "in": "query",
+            "description": "Maximum length in characters, including HTML markup when enabled. For the combined endpoint this applies to the short text and defaults to 70.",
+            "schema": { "type": "number", "format": "double" }
+          },
+          "RenderDosageJson": {
+            "name": "dosageJson",
+            "in": "query",
+            "description": "URL-encoded JSON for the FMK 1.6.0 dosage object. Send it as a single query parameter.",
+            "required": true,
+            "schema": { "type": "string" },
+            "example": "{\"UnitTexts\":{\"Singular\":\"tablet\",\"Plural\":\"tabletter\"},\"DosagePeriod\":[{\"Fixed\":{\"IterationInterval\":1,\"Day\":[{\"Index\":1,\"Dosage\":{\"PartOfDayDosage\":{\"Morning\":{\"Quantity\":1}}}}]}}]}"
+          }
+        },
+        "schemas": {
+          "DosageProposalXML": {
+            "required": ["_xml", "_longDosageTranslation"],
+            "properties": {
+              "_xml": { "type": "string", "description": "XML snippet for the requested FMK version." },
+              "_shortDosageTranslation": { "type": "string", "nullable": true, "description": "Short Danish dosage text. May be null or omitted if unavailable within the character limit." },
+              "_longDosageTranslation": { "type": "string", "description": "Detailed Danish dosage text." }
+            }
+          }
+        }
+      },
+      "paths": {
+        "/renderDosageCombined": {
+          "get": {
+            "parameters": [
+              { "$ref": "#/components/parameters/RenderDosageOneLine" },
+              { "$ref": "#/components/parameters/RenderDosageHtml" },
+              { "$ref": "#/components/parameters/RenderDosageMaxLength" },
+              { "$ref": "#/components/parameters/RenderDosageJson" }
+            ]
+          }
+        },
+        "/renderDosage": {
+          "get": {
+            "parameters": [
+              { "$ref": "#/components/parameters/RenderDosageOneLine" },
+              { "$ref": "#/components/parameters/RenderDosageHtml" },
+              { "$ref": "#/components/parameters/RenderDosageMaxLength" },
+              { "$ref": "#/components/parameters/RenderDosageJson" }
+            ],
+            "responses": {
+              "200": {
+                "content": {
+                  "text/html; charset=utf-8": {
+                    "examples": {
+                      "1 tablet in the morning": {
+                        "value": "<span class=\"d2t\"><h3></h3> <span class=\"d2t-paragraph\"><span class=\"d2t-dosage-structure\"><span class=\"d2t-dosage-structure\">1 tablet morgen</span></span></span></span>"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "200": {
+                "content": {
+                  "text/html; charset=utf-8": {
+                    "examples": {
+                      "1 tablet in the morning": {
+                        "value": "<span class=\"d2t\"><h3></h3> <span class=\"d2t-paragraph\"><span class=\"d2t-dosage-structure\"><span class=\"d2t-dosage-structure\">1 tablet morgen</span></span></span></span>"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   },
   "routes": {
     "routesDir": "src/generated",
